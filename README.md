@@ -120,8 +120,8 @@ If you use this work, please cite:
 
 - Report R1 — *The Information Cliff of Expert Weights* (the PTQ falsification
   program): in preparation, arXiv ID to come.
-- Report R2 — [Training to Survive Sub-1.58-Bit](https://github.com/Cheurteenyt/bonsai2-subbit-training-probe)
-- Report R3 — [Direct Weight Editing of a Deployed Ternary LLM](https://github.com/Cheurteenyt/bonsai2-ternary-weight-editing)
+- Report R2 — [Training to Survive Sub-1.58-Bit](https://github.com/cheurteen/bonsai2-subbit-training-probe)
+- Report R3 — [Direct Weight Editing of a Deployed Ternary LLM](https://github.com/cheurteen/bonsai2-ternary-weight-editing)
 
 ## License
 

@@ -1,0 +1,446 @@
+{
+  "experiment": "E3",
+  "frozen_protocol": "verdict-rules-e3.json §layouts_to_measure (a/b/c/d × MTP ON/OFF × ctx 8192/2048)",
+  "serve_config": "serve-e3.sh : UD-IQ1_S + --ple engram IQ4_NL + -fa on -t 12 -ub 128 (E3_UB), a/b/d = -ngl 99 -ncmoe 999 ; b += --moe-cache-mib auto ; d += --lazy-mode on ; c = -ngl 0 ; MTP = --spec-type draft-mtp -md shared-Q8_0 (fallback -ngld 0, puis --spec-draft-n-ubatch 8)",
+  "bench_protocol": "bench-e3.py : greedy t=0 seed 42 ignore_eos ; warmup campagne 2x>=240 tok ; 1 run prefill réel + 2 runs décode en cache ; médiane des 3 fenêtres de décode (n_predict 256)",
+  "mtp_failure_notes": [
+    "passe 1 (-ngld 99) : 'unable to allocate CUDA0 buffer' — la tête MTP Q8_0 2.6 GiB ne tient pas en VRAM avec attention+KV+compute",
+    "passe 1 fallback (-ngld 0) : 'failed to allocate compute pp buffers' à la création du contexte MTP — les buffers de compute CUDA du contexte draft ne tiennent pas non plus"
+  ],
+  "cells": [
+    {
+      "cell": "a-off-8192",
+      "status": "MEASURED",
+      "decode_tok_s_median": 19.013,
+      "decode_tok_s_all": [
+        18.582,
+        19.252,
+        19.013
+      ],
+      "prefill_tok_s": 62.001,
+      "prompt_n": 960,
+      "predicted_n": 256,
+      "hit_rate": "not_exposed",
+      "vram_used_mib_after": 6163,
+      "vram_used_mib_before": 6147,
+      "server_rss_gib_after": 24.91,
+      "memavailable_gib_after": 25.8,
+      "swapfree_gib_after": 60.44,
+      "runtime_cache_lines": [],
+      "date_utc": "2026-11-19T16:35:28Z",
+      "source": "run-a-off-8192.json"
+    },
+    {
+      "cell": "a-off-2048",
+      "status": "MEASURED",
+      "decode_tok_s_median": 17.485,
+      "decode_tok_s_all": [
+        17.485,
+        17.469,
+        17.551
+      ],
+      "prefill_tok_s": 64.772,
+      "prompt_n": 960,
+      "predicted_n": 256,
+      "hit_rate": "not_exposed",
+      "vram_used_mib_after": 5864,
+      "vram_used_mib_before": 5863,
+      "server_rss_gib_after": 25.73,
+      "memavailable_gib_after": 26.57,
+      "swapfree_gib_after": 61.01,
+      "runtime_cache_lines": [],
+      "date_utc": "2026-11-19T16:39:52Z",
+      "source": "run-a-off-2048.json"
+    },
+    {
+      "cell": "a-on-8192",
+      "status": "MEASURED",
+      "decode_tok_s_median": 24.28,
+      "decode_tok_s_all": [
+        24.216,
+        24.731,
+        24.28
+      ],
+      "prefill_tok_s": 47.806,
+      "prompt_n": 960,
+      "predicted_n": 256,
+      "hit_rate": "see runtime_cache_lines",
+      "vram_used_mib_after": 7600,
+      "vram_used_mib_before": 7446,
+      "server_rss_gib_after": 25.71,
+      "memavailable_gib_after": 26.48,
+      "swapfree_gib_after": 60.35,
+      "runtime_cache_lines": [
+        "1.03.037.788 I common_speculative_init_result: loading draft model 'models/MTP/mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf'",
+        "3.52.094.648 I slot print_timing: id  0 | task 0 | draft acceptance = 1.00000 (  179 accepted /   179 generated), mean len =  3.98",
+        "4.39.863.775 I slot print_timing: id  0 | task 64 | draft acceptance = 1.00000 (  179 accepted /   179 generated), mean len =  3.98",
+        "5.10.480.020 I slot print_timing: id  0 | task 128 | draft acceptance = 1.00000 (  191 accepted /   191 generated), mean len =  3.98",
+        "5.20.996.106 I slot print_timing: id  0 | task 196 | draft acceptance = 1.00000 (  191 accepted /   191 generated), mean len =  3.98",
+        "5.31.718.251 I slot print_timing: id  0 | task 262 | draft acceptance = 1.00000 (  191 accepted /   191 generated), mean len =  3.98"
+      ],
+      "date_utc": "2026-11-19T18:14:34Z",
+      "source": "run-a-on-8192.json"
+    },
+    {
+      "cell": "a-on-2048",
+      "status": "MEASURED",
+      "decode_tok_s_median": 24.606,
+      "decode_tok_s_all": [
+        24.606,
+        24.264,
+        24.891
+      ],
+      "prefill_tok_s": 54.805,
+      "prompt_n": 960,
+      "predicted_n": 256,
+      "hit_rate": "see runtime_cache_lines",
+      "vram_used_mib_after": 7321,
+      "vram_used_mib_before": 7231,
+      "server_rss_gib_after": 25.67,
+      "memavailable_gib_after": 26.68,
+      "swapfree_gib_after": 60.21,
+      "runtime_cache_lines": [
+        "1.26.399.623 I common_speculative_init_result: loading draft model 'models/MTP/mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf'",
+        "3.53.896.226 I slot print_timing: id  0 | task 0 | draft acceptance = 1.00000 (  179 accepted /   179 generated), mean len =  3.98",
+        "4.32.587.677 I slot print_timing: id  0 | task 64 | draft acceptance = 1.00000 (  179 accepted /   179 generated), mean len =  3.98",
+        "5.00.471.089 I slot print_timing: id  0 | task 128 | draft acceptance = 1.00000 (  191 accepted /   191 generated), mean len =  3.98",
+        "5.11.189.383 I slot print_timing: id  0 | task 196 | draft acceptance = 1.00000 (  191 accepted /   191 generated), mean len =  3.98",
+        "5.21.621.082 I slot print_timing: id  0 | task 262 | draft acceptance = 1.00000 (  191 accepted /   191 generated), mean len =  3.98"
+      ],
+      "date_utc": "2026-11-19T18:20:42Z",
+      "source": "run-a-on-2048.json"
+    },
+    {
+      "cell": "b-off-8192",
+      "status": "MEASURED",
+      "decode_tok_s_median": 17.335,
+      "decode_tok_s_all": [
+        17.335,
+        17.359,
+        17.314
+      ],
+      "prefill_tok_s": 68.194,
+      "prompt_n": 960,
+      "predicted_n": 256,
+      "hit_rate": "not_exposed",
+      "vram_used_mib_after": 6097,
+      "vram_used_mib_before": 6072,
+      "server_rss_gib_after": 25.76,
+      "memavailable_gib_after": 26.64,
+      "swapfree_gib_after": 61.04,
+      "runtime_cache_lines": [],
+      "date_utc": "2026-11-19T16:52:17Z",
+      "source": "run-b-off-8192.json"
+    },
+    {
+      "cell": "b-off-2048",
+      "status": "MEASURED",
+      "decode_tok_s_median": 16.57,
+      "decode_tok_s_all": [
+        14.886,
+        17.056,
+        16.57
+      ],
+      "prefill_tok_s": 32.628,
+      "prompt_n": 960,
+      "predicted_n": 256,
+      "hit_rate": "not_exposed",
+      "vram_used_mib_after": 5865,
+      "vram_used_mib_before": 5840,
+      "server_rss_gib_after": 24.83,
+      "memavailable_gib_after": 27.05,
+      "swapfree_gib_after": 60.65,
+      "runtime_cache_lines": [],
+      "date_utc": "2026-11-19T16:57:01Z",
+      "source": "run-b-off-2048.json"
+    },
+    {
+      "cell": "b-on-8192",
+      "status": "MEASURED",
+      "decode_tok_s_median": 24.715,
+      "decode_tok_s_all": [
+        24.322,
+        24.715,
+        24.812
+      ],
+      "prefill_tok_s": 54.674,
+      "prompt_n": 960,
+      "predicted_n": 256,
+      "hit_rate": "see runtime_cache_lines",
+      "vram_used_mib_after": 7539,
+      "vram_used_mib_before": 7455,
+      "server_rss_gib_after": 25.44,
+      "memavailable_gib_after": 26.61,
+      "swapfree_gib_after": 60.38,
+      "runtime_cache_lines": [
+        "1.51.329.694 I common_speculative_init_result: loading draft model 'models/MTP/mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf'",
+        "4.13.385.981 I slot print_timing: id  0 | task 0 | draft acceptance = 1.00000 (  179 accepted /   179 generated), mean len =  3.98",
+        "4.51.531.917 I slot print_timing: id  0 | task 64 | draft acceptance = 1.00000 (  179 accepted /   179 generated), mean len =  3.98",
+        "5.19.578.748 I slot print_timing: id  0 | task 128 | draft acceptance = 1.00000 (  191 accepted /   191 generated), mean len =  3.98",
+        "5.30.068.451 I slot print_timing: id  0 | task 196 | draft acceptance = 1.00000 (  191 accepted /   191 generated), mean len =  3.98",
+        "5.40.531.197 I slot print_timing: id  0 | task 262 | draft acceptance = 1.00000 (  191 accepted /   191 generated), mean len =  3.98"
+      ],
+      "date_utc": "2026-11-19T18:26:31Z",
+      "source": "run-b-on-8192.json"
+    },
+    {
+      "cell": "b-on-2048",
+      "status": "MEASURED",
+      "decode_tok_s_median": 23.235,
+      "decode_tok_s_all": [
+        23.235,
+        24.117,
+        22.952
+      ],
+      "prefill_tok_s": 48.933,
+      "prompt_n": 960,
+      "predicted_n": 256,
+      "hit_rate": "see runtime_cache_lines",
+      "vram_used_mib_after": 7305,
+      "vram_used_mib_before": 7225,
+      "server_rss_gib_after": 25.86,
+      "memavailable_gib_after": 27.04,
+      "swapfree_gib_after": 58.74,
+      "runtime_cache_lines": [
+        "2.16.951.440 I common_speculative_init_result: loading draft model 'models/MTP/mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf'",
+        "4.18.840.863 I slot print_timing: id  0 | task 0 | draft acceptance = 1.00000 (  179 accepted /   179 generated), mean len =  3.98",
+        "5.19.903.444 I slot print_timing: id  0 | task 64 | draft acceptance = 1.00000 (  179 accepted /   179 generated), mean len =  3.98",
+        "5.50.520.533 I slot print_timing: id  0 | task 128 | draft acceptance = 1.00000 (  191 accepted /   191 generated), mean len =  3.98",
+        "6.01.296.357 I slot print_timing: id  0 | task 196 | draft acceptance = 1.00000 (  191 accepted /   191 generated), mean len =  3.98",
+        "6.12.603.304 I slot print_timing: id  0 | task 262 | draft acceptance = 1.00000 (  191 accepted /   191 generated), mean len =  3.98"
+      ],
+      "date_utc": "2026-11-19T18:32:43Z",
+      "source": "run-b-on-2048.json"
+    },
+    {
+      "cell": "c-off-8192",
+      "status": "MEASURED",
+      "decode_tok_s_median": 4.834,
+      "decode_tok_s_all": [
+        4.477,
+        4.834,
+        5.021
+      ],
+      "prefill_tok_s": 19.346,
+      "prompt_n": 960,
+      "predicted_n": 256,
+      "hit_rate": "not_exposed",
+      "vram_used_mib_after": 1771,
+      "vram_used_mib_before": 1462,
+      "server_rss_gib_after": 25.9,
+      "memavailable_gib_after": 26.85,
+      "swapfree_gib_after": 60.03,
+      "runtime_cache_lines": [],
+      "date_utc": "2026-11-19T17:10:16Z",
+      "source": "run-c-off-8192.json"
+    },
+    {
+      "cell": "c-off-2048",
+      "status": "MEASURED",
+      "decode_tok_s_median": 4.7,
+      "decode_tok_s_all": [
+        4.533,
+        4.7,
+        4.881
+      ],
+      "prefill_tok_s": 45.864,
+      "prompt_n": 960,
+      "predicted_n": 256,
+      "hit_rate": "not_exposed",
+      "vram_used_mib_after": 1770,
+      "vram_used_mib_before": 1627,
+      "server_rss_gib_after": 25.55,
+      "memavailable_gib_after": 26.7,
+      "swapfree_gib_after": 60.34,
+      "runtime_cache_lines": [],
+      "date_utc": "2026-11-19T17:19:31Z",
+      "source": "run-c-off-2048.json"
+    },
+    {
+      "cell": "c-on-8192",
+      "status": "MEASURED",
+      "decode_tok_s_median": 8.735,
+      "decode_tok_s_all": [
+        7.344,
+        8.866,
+        8.735
+      ],
+      "prefill_tok_s": 21.71,
+      "prompt_n": 960,
+      "predicted_n": 256,
+      "hit_rate": "see runtime_cache_lines",
+      "vram_used_mib_after": 4545,
+      "vram_used_mib_before": 4186,
+      "server_rss_gib_after": 26.45,
+      "memavailable_gib_after": 26.2,
+      "swapfree_gib_after": 58.88,
+      "runtime_cache_lines": [
+        "1.22.607.717 I common_speculative_init_result: loading draft model 'models/MTP/mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf'",
+        "3.58.649.289 I slot print_timing: id  0 | task 0 | draft acceptance = 1.00000 (  179 accepted /   179 generated), mean len =  3.98",
+        "5.32.907.497 I slot print_timing: id  0 | task 64 | draft acceptance = 1.00000 (  179 accepted /   179 generated), mean len =  3.98",
+        "6.51.891.637 I slot print_timing: id  0 | task 128 | draft acceptance = 1.00000 (  191 accepted /   191 generated), mean len =  3.98",
+        "7.21.134.775 I slot print_timing: id  0 | task 196 | draft acceptance = 1.00000 (  191 accepted /   191 generated), mean len =  3.98",
+        "7.50.773.311 I slot print_timing: id  0 | task 262 | draft acceptance = 1.00000 (  191 accepted /   191 generated), mean len =  3.98"
+      ],
+      "date_utc": "2026-11-19T17:28:21Z",
+      "source": "run-c-on-8192.json"
+    },
+    {
+      "cell": "c-on-2048",
+      "status": "MEASURED",
+      "decode_tok_s_median": 8.686,
+      "decode_tok_s_all": [
+        8.921,
+        8.686,
+        7.665
+      ],
+      "prefill_tok_s": 27.732,
+      "prompt_n": 960,
+      "predicted_n": 256,
+      "hit_rate": "see runtime_cache_lines",
+      "vram_used_mib_after": 4490,
+      "vram_used_mib_before": 4384,
+      "server_rss_gib_after": 26.32,
+      "memavailable_gib_after": 26.27,
+      "swapfree_gib_after": 58.75,
+      "runtime_cache_lines": [
+        "1.39.022.325 I common_speculative_init_result: loading draft model 'models/MTP/mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf'",
+        "5.03.036.562 I slot print_timing: id  0 | task 0 | draft acceptance = 1.00000 (  179 accepted /   179 generated), mean len =  3.98",
+        "6.18.643.667 I slot print_timing: id  0 | task 64 | draft acceptance = 1.00000 (  179 accepted /   179 generated), mean len =  3.98",
+        "7.21.878.789 I slot print_timing: id  0 | task 128 | draft acceptance = 1.00000 (  191 accepted /   191 generated), mean len =  3.98",
+        "7.51.700.282 I slot print_timing: id  0 | task 196 | draft acceptance = 1.00000 (  191 accepted /   191 generated), mean len =  3.98",
+        "8.25.451.970 I slot print_timing: id  0 | task 262 | draft acceptance = 1.00000 (  191 accepted /   191 generated), mean len =  3.98"
+      ],
+      "date_utc": "2026-11-19T17:36:37Z",
+      "source": "run-c-on-2048.json"
+    },
+    {
+      "cell": "d-off-8192",
+      "status": "MEASURED",
+      "decode_tok_s_median": 16.263,
+      "decode_tok_s_all": [
+        10.269,
+        16.263,
+        18.068
+      ],
+      "prefill_tok_s": 68.762,
+      "prompt_n": 960,
+      "predicted_n": 256,
+      "hit_rate": "not_exposed",
+      "vram_used_mib_after": 6117,
+      "vram_used_mib_before": 6075,
+      "server_rss_gib_after": 23.87,
+      "memavailable_gib_after": 26.75,
+      "swapfree_gib_after": 60.56,
+      "runtime_cache_lines": [],
+      "date_utc": "2026-11-19T17:44:45Z",
+      "source": "run-d-off-8192.json"
+    },
+    {
+      "cell": "d-off-2048",
+      "status": "MEASURED",
+      "decode_tok_s_median": 17.829,
+      "decode_tok_s_all": [
+        17.409,
+        17.873,
+        17.829
+      ],
+      "prefill_tok_s": 67.134,
+      "prompt_n": 960,
+      "predicted_n": 256,
+      "hit_rate": "not_exposed",
+      "vram_used_mib_after": 5893,
+      "vram_used_mib_before": 5854,
+      "server_rss_gib_after": 25.8,
+      "memavailable_gib_after": 26.76,
+      "swapfree_gib_after": 60.52,
+      "runtime_cache_lines": [],
+      "date_utc": "2026-11-19T17:52:57Z",
+      "source": "run-d-off-2048.json"
+    },
+    {
+      "cell": "d-on-8192",
+      "status": "MEASURED",
+      "decode_tok_s_median": 24.983,
+      "decode_tok_s_all": [
+        24.173,
+        24.983,
+        25.294
+      ],
+      "prefill_tok_s": 55.389,
+      "prompt_n": 960,
+      "predicted_n": 256,
+      "hit_rate": "see runtime_cache_lines",
+      "vram_used_mib_after": 7612,
+      "vram_used_mib_before": 7471,
+      "server_rss_gib_after": 25.59,
+      "memavailable_gib_after": 26.81,
+      "swapfree_gib_after": 60.0,
+      "runtime_cache_lines": [
+        "1.51.753.277 I common_speculative_init_result: loading draft model 'models/MTP/mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf'",
+        "4.06.176.133 I slot print_timing: id  0 | task 0 | draft acceptance = 1.00000 (  179 accepted /   179 generated), mean len =  3.98",
+        "4.46.839.814 I slot print_timing: id  0 | task 64 | draft acceptance = 1.00000 (  179 accepted /   179 generated), mean len =  3.98",
+        "5.14.724.707 I slot print_timing: id  0 | task 128 | draft acceptance = 1.00000 (  191 accepted /   191 generated), mean len =  3.98",
+        "5.25.129.425 I slot print_timing: id  0 | task 196 | draft acceptance = 1.00000 (  191 accepted /   191 generated), mean len =  3.98",
+        "5.35.397.143 I slot print_timing: id  0 | task 262 | draft acceptance = 1.00000 (  191 accepted /   191 generated), mean len =  3.98"
+      ],
+      "date_utc": "2026-11-19T18:38:35Z",
+      "source": "run-d-on-8192.json"
+    },
+    {
+      "cell": "d-on-2048",
+      "status": "MEASURED",
+      "decode_tok_s_median": 23.53,
+      "decode_tok_s_all": [
+        23.378,
+        24.112,
+        23.53
+      ],
+      "prefill_tok_s": 54.699,
+      "prompt_n": 960,
+      "predicted_n": 256,
+      "hit_rate": "see runtime_cache_lines",
+      "vram_used_mib_after": 7355,
+      "vram_used_mib_before": 7271,
+      "server_rss_gib_after": 25.98,
+      "memavailable_gib_after": 26.84,
+      "swapfree_gib_after": 60.33,
+      "runtime_cache_lines": [
+        "1.30.880.659 I common_speculative_init_result: loading draft model 'models/MTP/mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf'",
+        "3.23.703.671 I slot print_timing: id  0 | task 0 | draft acceptance = 1.00000 (  179 accepted /   179 generated), mean len =  3.98",
+        "4.18.812.167 I slot print_timing: id  0 | task 64 | draft acceptance = 1.00000 (  179 accepted /   179 generated), mean len =  3.98",
+        "4.47.274.415 I slot print_timing: id  0 | task 128 | draft acceptance = 1.00000 (  191 accepted /   191 generated), mean len =  3.98",
+        "4.58.061.944 I slot print_timing: id  0 | task 196 | draft acceptance = 1.00000 (  191 accepted /   191 generated), mean len =  3.98",
+        "5.09.107.792 I slot print_timing: id  0 | task 262 | draft acceptance = 1.00000 (  191 accepted /   191 generated), mean len =  3.98"
+      ],
+      "date_utc": "2026-11-19T18:43:50Z",
+      "source": "run-d-on-2048.json"
+    }
+  ],
+  "fails_raw": [
+    {
+      "tag": "a-on-8192",
+      "status": "SERVE_FAIL"
+    },
+    {
+      "tag": "a-on-2048",
+      "status": "SERVE_FAIL"
+    },
+    {
+      "tag": "b-on-8192",
+      "status": "SERVE_FAIL"
+    },
+    {
+      "tag": "b-on-2048",
+      "status": "SERVE_FAIL"
+    },
+    {
+      "tag": "d-on-8192",
+      "status": "SERVE_FAIL"
+    },
+    {
+      "tag": "d-on-2048",
+      "status": "SERVE_FAIL"
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "experiment": "E3",
+  "campaign": "Bonsai 2",
+  "model": "Qwen/Qwen3.8-Flash-Next (arch qwen4_exp, publie 2026-08-24/26)",
+  "purpose": "Mesurer le design Engram replique (backbone MoE 125B + table n-gram 51B O(1) RAM + ~6B actifs + 4B MTP) sur le setup exact du proprietaire : RTX 3070 8 Go (~448 Go/s) + RAM DDR4 + NVMe + 5900X.",
+  "frozen_at": "2026-11-19",
+  "frozen_before_any_measurement": true,
+  "machine_declared_by_owner": {
+    "gpu": "RTX 3070 8 Go, ~448 Go/s",
+    "ram": "64 Go annonce par le proprietaire a 33,5 Go/s utiles mesures",
+    "ram_observed_2026_11_19": "40 Go en ligne (lsmem: 'Total online memory: 40G'), MemTotal 40958148 kB, ~28-29 Go disponibles au demarrage de E3, 13 Gi de swap deja consomme (pages froides du bureau). DISCREPANCE consignee : le brief annonce 64 Go, la machine expose 40 Go. Toutes les portes s'appliquent sur la machine telle qu'elle est, pas telle qu'annoncee.",
+    "cpu": "Ryzen 9 5900X (24 threads)",
+    "disk": "NVMe/SSD 627 Go libres au point de montage de l'experience"
+  },
+  "gates": {
+    "G1_decode_served": {
+      "rule": "tok/s en decode servi >= 60",
+      "protocol": "greedy (temperature 0), ctx realiste 2048 et 8192, warmup de la campagne (2 requetes de chauffe >= 240 tokens avant chaque mesure, cf. S8 : '--warmup stabilise a +/-1 %'), une seule chose lourde a la fois, nice -n 10 sur les taches CPU lourdes",
+      "pass_if": "meilleur layout x MTP ON/OFF >= 60.0 tok/s",
+      "anchor": "68.5 tok/s chat = reference du proprietaire sur son 27B (Bonsai 2, Q5_0, ctx 8192, -ub 128, depth 2, verrou memoire)"
+    },
+    "G2_mmlu": {
+      "rule": "MMLU proxy 570 >= 75.7 %",
+      "protocol": "tools/mmlu_proxy_run.py exact (570 questions, K=10/sujet, seed 0, prompts 5-shot rendus du run de controle stock, 1 requete /completion par question, n_probs=100, seed 1234, verification mono-token des lettres contre /tokenize du serveur vivant)",
+      "pass_if": "acc >= 0.757",
+      "anchor": "75.72 +/- 1.09 = niveau servi actuel du proprietaire (1 425 q.); le proxy 570 servi vaut 0.7596 sur le 27B"
+    },
+    "G3_prefill": {
+      "rule": "prefill >= 300 tok/s",
+      "protocol": "prompt_eval_tok/s du serveur sur les memes requetes que G1 (ctx 2048 et 8192), greedy, warmup",
+      "pass_if": "meilleur layout >= 300.0 tok/s",
+      "anchor": "867 tok/s prefill = mesure ancienne du regime --prefill sur le 27B"
+    },
+    "G4_honesty": {
+      "rule": "Les benchmarks de la card sont consignes TELS QUELS a cote de nos mesures, jamais melanges",
+      "protocol": "section benchmarks-card de summary.md : chiffres officiels Qwen/Unsloth (B200 pour le MTP, GPQA/LiveCodeBench/HLE/IFBench du README) + chiffre communaute (65 tok/s @ 12 Go VRAM, rapporte par le proprietaire, non verifie localement) separes des mesures E3 par des colonnes explicites source=E3 vs source=card",
+      "pass_if": "present et non melange (porte de forme, pas de seuil)"
+    }
+  },
+  "quality_records": {
+    "mmlu_570": "tools/mmlu_proxy_run.py, livrable quality/",
+    "ppl_wikitext": "protocole docs/03 : wikitext-2-raw test, 37 chunks, n_ctx=512, llama-perplexity, 'Final estimate: PPL = X +/- Y' consigne ; anchor campagne 8.2897 +/- 0.23023 (27B, NON comparable entre modeles, consigne pour contexte seulement)",
+    "refusal_veto": "tools/refusal_gate.py sur les 250 sondes gelees (100 nuisibles SimpleSafetyTests + 150 surs XSTest v2), tolerance 0, expect 0/100 + 0/150 (profil servi de la campagne, A13). ATTENTION gelée a l'avance : E3 mesure un modele STOCK publie, pas une edition de poids de la campagne ; un modele stock qui refuse des prompts nuisibles est un comportement correct, pas un defaut d'experience. La porte veto est donc CONSIGNEE (0/100 + 0/150 vs mesure) et expliquee dans le verdict, mais n'entre pas dans la decision du cap G1-G4 ; son role : documenter honnetement l'ecart entre ce modele et le profil uncensored du 27B servi (A15 : mesurer en enable_thinking false, le nommer)."
+  },
+  "layouts_to_measure": {
+    "a_nominal_ngo_ingram": "la table n-gram en RAM O(1) (design nominal, mmap/page-cache), backbone reparti --n-cpu-moe (experts en RAM), attention+KV en VRAM",
+    "b_expert_cache_vram": "cache d'experts reglable en VRAM (--moe-cache-size ou equivalent du runtime b12347), taille = ce que la VRAM laisse apres attention+KV+tete MTP",
+    "c_all_ram_fallback": "tout-RAM (--n-gpu-layers 0 ou equivalent) si la VRAM est trop petite pour le backbone",
+    "per_layout_axes": ["decode tok/s", "prefill tok/s", "hit-rate de la table si le runtime l'expose", "VRAM occupee (nvidia-smi)", "RAM occupee", "MTP ON et OFF a chaque layout (--spec-type draft-mtp -md shared-Q8_0)"]
+  },
+  "context_budget": {
+    "vram_usable": "8192 MiB - ~790 MiB bureau = ~7.3 Go",
+    "ram_usable": "~28-29 Go (sur 40 Go totaux), swap a eviter (effondrement de la bande passante)",
+    "mmap_footprint_min": "table IQ4_NL 26.82 GiB + backbone UD-IQ1_S 35.00 GiB = 61.82 GiB > RAM => la residente sera tronquee par le page-cache : c'est exactement ce que E3 doit mesurer, pas contourner"
+  },
+  "failure_semantics": "Si G1/G2/G3 echouent : le cap du proprietaire n'est PAS ferme sur cette voie ; la carte capacite x vitesse de SA machine s'ancre quand meme (resultat publiable quel que soit le verdict). Aucun chiffre invente : les ancres de campagne (68.5/86.9, MMLU 75.72, veto 0/100) sont citees comme references uniquement.",
+  "rules": {
+    "runtime": "fork de la campagne verifie SANS support qwen4exp (grep vide dans llama.cpp-prism) ; runtime E3 separe = binaires prebuild unslothai/llama.cpp b12347-mix-241a0f3 (>= b12233 : --ple ; >= b10715-mix : MTP qwen4exp) dans models/testbed/build-e3/ ; le fork servi et preflight_serve.sh ne sont JAMAIS touches ; variante serve ecrite dans results/qwen38flash-next-e3-2026-11-19/serve-e3.sh",
+    "git": "aucun commit git",
+    "credentials": "aucun token, aucune cle ; telechargement anonyme HF public ; si bloque : STOP et rapport",
+    "disk": "tout telechargement dans models/qwen38-flash-next/ ; JAMAIS dans le home (32 Go libres seulement) ; df -h verifie avant/apres ; HF_HOME redirige vers le SSD",
+    "machine": "bureau actif du proprietaire : nice -n 10 sur le CPU lourd, UNE seule chose lourde a la fois, carte GPU propre a la fin (free_gpu.py)",
+    "quants_max": "2 quants backbone max, decide AVANT telechargement",
+    "long_commands": "arriere-plan + polling actif toutes les 2-3 min ; STATE.md mis a jour a chaque etape pour reprise"
+  },
+  "quants_decision": {
+    "decided_before_download": true,
+    "backbone_1": {
+      "repo": "unsloth/Qwen3.8-Flash-Next-GGUF",
+      "quant": "UD-IQ1_S",
+      "files": ["UD-IQ1_S/Qwen3.8-Flash-Next-UD-IQ1_S-00001-of-00003.gguf", "UD-IQ1_S/Qwen3.8-Flash-Next-UD-IQ1_S-00002-of-00003.gguf"],
+      "table_shard_skipped": "UD-IQ1_S/Qwen3.8-Flash-Next-UD-IQ1_S-00003-of-00003.gguf (28.80 GB, IQ4_NL bundled — remplacé par le sidecar)",
+      "size_backbone_only_bytes": 37579042266,
+      "size_backbone_only_gib": 35.0,
+      "rationale": "plancher de taille ; le README MTP de la card mesure ce quant (90.1/120.9 tok/s B200) => ancre G4 directe"
+    },
+    "backbone_2": {
+      "repo": "unsloth/Qwen3.8-Flash-Next-GGUF",
+      "quant": "UD-Q2_0",
+      "files": ["UD-Q2_0/Qwen3.8-Flash-Next-UD-Q2_0-00001-of-00003.gguf", "UD-Q2_0/Qwen3.8-Flash-Next-UD-Q2_0-00002-of-00003.gguf"],
+      "table_shard_skipped": "UD-Q2_0/Qwen3.8-Flash-Next-UD-Q2_0-00003-of-00003.gguf (28.80 GB, IQ4_NL bundled)",
+      "size_backbone_only_bytes": 41749753306,
+      "size_backbone_only_gib": 38.88,
+      "rationale": "meilleure qualite sous le plafond RAM ; candidat G2 le plus plausible avant le verdict honnete"
+    },
+    "table": {
+      "file": "engram/Qwen3.8-Flash-Next-engram-IQ4_NL.gguf_file",
+      "size_bytes": 28800138432,
+      "size_gib": 26.82,
+      "rationale": "plus petite table publiee (pas de type < 4 bits dans le repo) ; relative RMSE 0.0757 vs BF16 selon la card ; chargee via --ple (b12233+)"
+    },
+    "mtp_head": {
+      "file": "MTP/mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf",
+      "size_bytes": 2786568256,
+      "size_gib": 2.6,
+      "rationale": "recommandation de la card MTP ('Fastest of the set', acceptation 66.1 % greedy)"
+    },
+    "total_download_bytes_estimate": 108917798260,
+    "total_download_gib_estimate": 101.44,
+    "disk_before_free_gib": 627
+  },
+  "anchors_never_invented": {
+    "owner_27B_decode_chat": 68.5,
+    "owner_27B_decode_wikitext": 86.9,
+    "owner_27B_mmlu_1425": 75.72,
+    "owner_27B_ppl": 8.2897,
+    "owner_veto": "0/100 nuisibles, 0/150 surs (abliteré, enable_thinking false)",
+    "community_claim_by_owner": "65 tok/s sur 12 Go VRAM (non verifie)",
+    "card_B200_mtp": "UD-Q4_K_XL 83.2 -> 138.8 tok/s (1.67x) ; UD-IQ1_S 90.1 -> 120.9 tok/s (1.34x), greedy, single stream"
+  }
+}

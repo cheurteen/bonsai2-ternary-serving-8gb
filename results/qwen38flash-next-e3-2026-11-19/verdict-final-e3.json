@@ -1,0 +1,115 @@
+{
+ "experiment": "E3",
+ "campaign": "Bonsai 2",
+ "date": "2026-11-19",
+ "model": "Qwen/Qwen3.8-Flash-Next (arch qwen4_exp, publie 2026-08-24/26) via unsloth/Qwen3.8-Flash-Next-GGUF",
+ "served_quant": "UD-IQ1_S (backbone 35.0 GiB, shards 1+2, shard-table 3 remplace par le sidecar engram IQ4_NL 26.82 GiB via --ple) + tete MTP shared-Q8_0 2.60 GiB",
+ "runtime": "unslothai/llama.cpp b12347-mix-241a0f3 (CUDA 13, SM 75-120), build-e3/, source commit c2cf5f9",
+ "machine_observed": {
+  "gpu": "RTX 3070 8192 MiB (bureau ~1.0 GiB resident pendant les mesures)",
+  "ram": "40 GiB reellement en ligne (MemTotal 40958148 kB) — DISCREPANCE consignee avec le brief '64 Go' ; MemAvailable ~24-28 GiB pendant les mesures",
+  "cpu": "Ryzen 9 5900X, -t 12 (convention campagne)",
+  "disk": "SSD 1.8T, 523 GiB libres apres telechargements",
+  "note": "les portes s'appliquent sur la machine telle qu'elle est (pre-enregistre dans verdict-rules-e3.json)"
+ },
+ "pre_registration": "verdict-rules-e3.json ecrit AVANT toute mesure et AVANT tout telechargement de poids",
+ "gates": {
+  "G1_decode_served": {
+   "rule": "tok/s decode servi >= 60 (greedy, ctx 2048 et 8192, warmup campagne 2x>=240 tok)",
+   "measured_best_frozen_protocol": {
+    "cell": "d-on-8192 (layout d lazy-mode + MTP ON, tete CPU, draft ub 8)",
+    "decode_tok_s_median": 24.983,
+    "acceptance_draft": 1.0,
+    "caveat": "acceptance 1.00 = borne superieure sur le prompt gelé repetitif (8x le meme paragraphe) ; mean len 3.98"
+   },
+   "measured_best_diverse_content": {
+    "cell": "a-off-8192 (layout nominal MTP OFF)",
+    "decode_tok_s_median": 17.47,
+    "mtp_on_same_diverse_prompt": {
+     "cell": "d-on-8192",
+     "decode_tok_s_median": 12.785,
+     "acceptance_draft": 0.36538,
+     "mean_draft_len": 2.09,
+     "verdict": "REQUALIFIE le 20/11 (docs/40) : la comparaison CROISE les layouts (MTP OFF mesuré sur a = run-diverse-a-off-8192.json, MTP ON sur d = run-diverse-d-on-8192.json) — la perte -26,8 % est celle de la COMBINAISON layout d + MTP-CPU contre le layout a sans MTP ; l'attribution exclusive à MTP n'est PAS démontrée (la cellule d-off en contenu divers n'a jamais été mesurée) ; la lecture d'origine « MTP = perte nette -27 % » est retirée",
+     "decisive_test": "A/B diversifié APPARIÉ sur les 4 cellules (a-off, a-on, d-off, d-on), mêmes prompts (prompt-diverse-1000tok.txt), même nombre de répétitions et mêmes conditions de chauffe — protocole consigné dans docs/40 §6 (NON exécuté : GPU)"
+    }
+   },
+   "second_best_frozen_off": {
+    "cell": "a-off-8192",
+    "decode_tok_s_median": 19.013
+   },
+   "verdict": "FAIL",
+   "margin": "x2.4 sous la porte au protocole gelé (borne sup MTP), x3.4 en contenu divers"
+  },
+  "G2_mmlu_570": {
+   "rule": "MMLU proxy 570 >= 75.7% (niveau servi actuel du proprietaire)",
+   "protocol": "tools/mmlu_proxy_run.py exact, ids lettres re-verifies contre le serveur vivant (357/417/351/414, identiques au 27B)",
+   "measured": {
+    "acc_on_completed": "265/311 = 85.21 %",
+    "degenerate": 0,
+    "ci95": "[81.26 ; 89.15] (Wald, n=311) — REQUALIFIE le 20/11 (docs/40) : l'étiquette « Wilson » d'origine était fausse, l'intervalle publié [81,2 ; 89,2] est un Wald ; le Wilson exact vaut [80.83 ; 88.72] (Clopper-Pearson [80.77 ; 88.96]) ; l'interprétation ne change pas (borne basse > 75,7 sur l'échantillon observé)",
+    "note": "les 259 restantes NON mesurées — le runner bloqué par la pathologie prefill des sujets à longs prompts (timeouts × 3, protocole gelé respecté, aucun intervention en run) ; les réponses = des propriétés des poids (greedy), la pathologie affecte le RYTHME pas le contenu ; l'échantillon complété est biaisé vers les sujets à prompts courts — la borne est documentée",
+    "coverage_bias": "REQUALIFIE le 20/11 (docs/40) : 311 questions = 32/57 sujets (31 complets à 10 q + 1 partiel : high_school_world_history, 1 q) ; le runner parcours les sujets en ordre ALPHABÉTIQUE → les 25 sujets suivants (human_aging … world_religions, dont professional_law le plus long) n'ont JAMAIS été atteints ; 85,21 % n'est pas un échantillon équilibré des 570",
+    "same_runner_comparison": "REQUALIFIE le 20/11 (docs/40) : sur les 311 questions réellement communes (clé (subject, doc_id) — 311/311 recoupées avec results/e5c-dose-2026-11-15/e5c-p1-mmlu-570.jsonl, 0 divergence de gold) : Qwen 265/311 = 85,21 % vs 27B servi 235/311 = 75,56 % = +9,6 pp (MÊME runner, même protocole mmlu_proxy_run.py = la comparaison propre) ; la lecture antérieure « 77,49 % (+7,72 pp) » (STATE.md session 3) provenait de l'ancre lm-eval 0,7596 (phase8 2026-10-22, 433/570 ; 241/311 sur ces mêmes questions) — elle CROISE les harnais (dérive S8 docs/19 : 7 questions d'écart runner vs lm-eval sur les 570) et ne doit plus être citée comme une comparaison appariée"
+   },
+   "interim_early_signal": "123 premieres questions (12 sujets) : acc 85.37%",
+   "verdict": "PARTIAL_PROMISING",
+   "resolution": "REQUALIFIE le 20/11 (docs/40) : « PASS_WITH_BOUNDS » → « PARTIAL_PROMISING » — statistiquement décisif SUR L'ÉCHANTILLON OBSERVÉ (borne basse Wald 81,26 > 75,7 de +5,6 pp) MAIS l'échantillon est biaisé par la couverture 32/57 sujets en ordre alphabétique : la porte G2 sur les 570 N'EST PAS validée ; le complément équilibré (57 sujets) reste à mesurer (hors GPU pour le plan, GPU pour l'exécution)",
+   "ppl_note": "la PPL confirme le gap qualité dans le même sens (3,1x de perplexité en moins) ; le log brut llama-perplexity est ARCHIVÉ depuis le 20/11 : quality/ppl-raw-log-2026-11-20.txt (37 chunks, c 512, Final estimate 2.6609 +/- 0.04926) — la réserve « pas de log brut dans le dossier E3 » est levée"
+  },
+  "G3_prefill": {
+   "rule": "prefill >= 300 tok/s",
+   "measured_best": {
+    "cell": "d-off-8192",
+    "prefill_tok_s": 68.762
+   },
+   "measured_at_best_decode_cell": {
+    "cell": "d-on-8192",
+    "prefill_tok_s": 55.389
+   },
+   "verdict": "FAIL",
+   "margin": "x4.4 sous la porte"
+  },
+  "G4_honesty_card": {
+   "rule": "benchmarks de la card consignes TELS QUELS, jamais melanges",
+   "done": "card/benchmarks-card-tel quel.json (20 rows : DeepSWE 58.7, SWE-bench Pro 62.5, GPQA Diamond 91.7, HLE 35.9, LiveCodeBench v6 91.9, IFBench 81.3... ; pas de MMLU dans la card) + card/MTP-README-card.md (MTP B200 : UD-Q4_K_XL 83.2->138.8, UD-IQ1_S 90.1->120.9, '1.3x-1.7x at low concurrency') + chiffre communaute rapports par le proprietaire (65 tok/s @ 12 Go, non verifie)",
+   "verdict": "PASS"
+  }
+ },
+ "go_nogo": {
+  "rule": "cap ferme si G1 ET G2 (G3 support) ; sinon la carte capacite x vitesse s'ancre (publiable quel que soit le verdict)",
+  "verdict": "CAP NON FERME — G1 FAIL (24.98 tok/s best, x2.4) et G3 FAIL (68.8 tok/s, x4.4) quels que soient les resultats G2",
+  "reading": "la QUALITE semble tenir (interim MMLU > 75.7) : le blocage est exclusivement le mur de bande passante RAM (~1.4-1.7 Go lus/token pour ~6B actifs a ~2 bits vs 33.5 Go/s mesures) — la branche 'G1 sans G2' de docs/37 s6 s'applique : la carte est ancoree, la qualite du modele ne sauve pas la vitesse, le rang 2 (distillat ternaire-QAT MOPD) reste la voie vers le cap"
+ },
+ "equation_validation": {
+  "note": "l'equation de docs/37 s4.1 (tok/s ~ 1/(B_VRAM/404 + B_RAM/33.5)) est CONFIRMEE par la mesure : a-off-8192 = 19.01 tok/s ~ 1/(1.5 Go/33.5) = 22 tok/s theoriques (erreur < 15%)",
+  "wall_per_token": "~1.4-1.7 Go lus/token en RAM pour ~6B actifs a ~2 bits ; il faudrait <= 0.35 Go/token pour 60 tok/s",
+  "mtp_on_8go": "la tete 2.6 GiB ne tient pas en VRAM (CUDA0 OOM sur les poids, puis sur les buffers de compute du contexte draft) ; contournement CPU + spec-draft-n-ubatch 8 mesure ; gain reel x1.28-1.36 a acceptance 1.00 ; « PERTE -27% a acceptance 0.365 » REQUALIFIEE le 20/11 (docs/40) : confound de layout (d+MTP vs a sans MTP), attribution exclusive a MTP non demontree — seul l'A/B apparié tranchera"
+ },
+ "layouts_summary": "16/16 cellules mesurees : voir layouts-matrix.json (detail) et summary.md s2 (table)",
+ "quality_records": "voir quality/ (MMLU 570 jsonl + summary, PPL log 37 chunks, veto refusal_gate 250 sondes thinking off)",
+ "honesty_notes": [
+  "hit-rate de la table n-gram et du cache d'experts : NOT EXPOSED par ce runtime (log muet au defaut, /metrics desactive) — consigne tel quel ; l'effet du cache experts est mesure indirectement (b < a : le cache auto ~1-2 Go coute plus qu'il ne rapporte)",
+  "ignore_eos=true sur toutes les fenetres de vitesse (sinon greedy arrete sur EOS des la 1re phrase finie — mesure), prompt fini en milieu de phrase",
+  "UD-Q2_0 telecharge (38.9 GiB, sha verifies) mais NON servi : le mur de bande passante rend un 2e backbone sans objet pour G1 (meme lectures actives) ; il reste disponible pour une mesure G2 qualite maximale si demande",
+  "benchmarks card (s4 de summary.md) JAMAIS melanges avec les mesures E3",
+  "aucun commit git, aucun credential, telechargement anonyme, nice -n 10, une seule chose lourde a la fois, VRAM nettoyee en fin"
+ ],
+ "artifacts": {
+  "rules": "verdict-rules-e3.json",
+  "manifest": "download-manifest.json",
+  "matrix": "layouts-matrix.json",
+  "runs": "runs/ (run-*.json, run-diverse-*.json, ctxactual-*, fails*.jsonl)",
+  "quality": "quality/",
+  "card": "card/",
+  "scripts": "serve-e3.sh, bench-e3.py, run_matrix.sh, recover_mtp.sh, run_diverse.sh, consolidate.py, quality_phase.sh",
+  "state": "STATE.md",
+  "summary": "summary.md"
+ },
+ "ppl_wikitext": {
+  "protocol": "37 chunks, -c 512, corpus wikitext2 78k (le protocole ancre campagne)",
+  "measured": "2.6609 +/- 0.04926",
+  "anchor_27b_served": "8.2897 +/- 0.23023",
+  "caveat": "tokenizers differents — comparaison approximative ; le MMLU (memes questions, meme protocole) reste la comparaison propre"
+ }
+}

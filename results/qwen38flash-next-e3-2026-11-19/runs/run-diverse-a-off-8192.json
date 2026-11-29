@@ -1,0 +1,90 @@
+{
+  "layout": "a",
+  "mtp": "off",
+  "ctx": 8192,
+  "protocol": "greedy t=0 seed 42 ignore_eos; warmup 2x>=240 tok; 1 run prefill reel + 2 runs decode cache",
+  "date_utc": "2026-11-19T18:51:51Z",
+  "phases": [
+    {
+      "phase": "warmup_1",
+      "wall_s": 91.46,
+      "prompt_n": 950,
+      "predicted_n": 240,
+      "decode_tok_s": 11.896
+    },
+    {
+      "phase": "warmup_2",
+      "wall_s": 29.22,
+      "prompt_n": 950,
+      "predicted_n": 240,
+      "decode_tok_s": 17.886
+    },
+    {
+      "phase": "decode_cached_1",
+      "wall_s": 14.51,
+      "prompt_n": 4,
+      "predicted_n": 256,
+      "predicted_ms": 14319.521,
+      "decode_tok_s": 17.808
+    },
+    {
+      "phase": "decode_cached_2",
+      "wall_s": 14.9,
+      "prompt_n": 4,
+      "predicted_n": 256,
+      "predicted_ms": 14694.105,
+      "decode_tok_s": 17.354
+    }
+  ],
+  "before": {
+    "gpu": {
+      "vram_used_mib": 6078,
+      "vram_total_mib": 8192
+    },
+    "mem": {
+      "MemTotal_kb": 40958148,
+      "MemAvailable_kb": 28610596,
+      "Cached_kb": 28463092,
+      "SwapTotal_kb": 81920520,
+      "SwapFree_kb": 63725024,
+      "server_rss_kb": 19735080,
+      "server_pss_kb": 19731596,
+      "server_anonymous_kb": 335988
+    }
+  },
+  "run_prefill_real": {
+    "wall_s": 29.59,
+    "prompt_n": 950,
+    "prompt_ms": 14991.712,
+    "prefill_tok_s": 63.368,
+    "predicted_n": 256,
+    "predicted_ms": 14596.629,
+    "decode_tok_s": 17.47,
+    "gen_len_chars": 1294
+  },
+  "decode_tok_s_median": 17.47,
+  "decode_tok_s_all": [
+    17.47,
+    17.808,
+    17.354
+  ],
+  "prefill_tok_s": 63.368,
+  "after": {
+    "gpu": {
+      "vram_used_mib": 6144,
+      "vram_total_mib": 8192
+    },
+    "mem": {
+      "MemTotal_kb": 40958148,
+      "MemAvailable_kb": 27894004,
+      "Cached_kb": 28310352,
+      "SwapTotal_kb": 81920520,
+      "SwapFree_kb": 63788360,
+      "server_rss_kb": 26588064,
+      "server_pss_kb": 26584934,
+      "server_anonymous_kb": 582164
+    }
+  },
+  "runtime_cache_lines": [],
+  "hit_rate": "not_exposed"
+}
